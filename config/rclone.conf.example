@@ -1,0 +1,17 @@
+# EJEMPLO. No lo copies encima de tu configuración real.
+# No pongas tokens, client_secret ni nombres de cuenta verdaderos.
+#
+# El archivo de verdad lo crea `rclone config` y vive en:
+#   ~/.config/rclone/rclone.conf
+# de BACKUP_USER. Permisos recomendados: 600.
+# .gitignore excluye rclone.conf para que no se commitee.
+#
+# Scope recomendado: drive.readonly
+# Así este backup no puede borrar ni modificar Google Drive.
+
+[drive]
+type = drive
+scope = drive.readonly
+client_id = REEMPLAZAR_CLIENT_ID
+client_secret = REEMPLAZAR_CLIENT_SECRET
+token = REEMPLAZAR_CON_LO_QUE_GENERA_RCLONE_CONFIG

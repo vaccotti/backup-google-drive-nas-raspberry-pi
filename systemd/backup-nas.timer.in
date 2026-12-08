@@ -1,0 +1,10 @@
+[Unit]
+Description=Espejo nocturno de NAS1 hacia NAS2
+
+[Timer]
+OnCalendar=__NAS_CALENDAR__
+Persistent=true
+Unit=backup-nas.service
+
+[Install]
+WantedBy=timers.target

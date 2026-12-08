@@ -1,0 +1,26 @@
+# Configuración real. rclone.conf puede tener tokens de Google.
+*.conf
+rclone.conf
+.rclone.conf
+
+# Los ejemplos sí se versionan (no matchean *.conf).
+!config/*.conf.example
+
+# Registros y restos de una corrida local
+*.log
+/logs/
+
+# Exportaciones de Google Takeout: pueden ser enormes y personales
+*.zip
+*.tgz
+*.tar.gz
+
+# Destino de una prueba de instalación
+/tmp-install/
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

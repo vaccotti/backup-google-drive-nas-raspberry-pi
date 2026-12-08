@@ -1,0 +1,13 @@
+[Unit]
+Description=Copia nocturna de Google Drive hacia NAS1
+
+[Timer]
+OnCalendar=__DRIVE_CALENDAR__
+# false a propósito. Si la máquina estuvo apagada a esa hora, esa corrida
+# se salta y sigue la noche siguiente. Si fuera persistente, arrancaría al
+# encender, junto con el espejo.
+Persistent=false
+Unit=backup-drive.service
+
+[Install]
+WantedBy=timers.target

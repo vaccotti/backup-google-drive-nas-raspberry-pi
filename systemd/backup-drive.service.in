@@ -1,0 +1,19 @@
+[Unit]
+Description=Copia de solo lectura de Google Drive hacia NAS1
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=__NAS1_MOUNT__
+
+[Service]
+Type=oneshot
+User=__BACKUP_USER__
+Nice=10
+IOSchedulingClass=idle
+Environment=BACKUP_CONFIG=/etc/backup-drive-nas/backup.conf
+ExecStart=/usr/local/bin/backup-drive.sh
+TimeoutStartSec=__TIMEOUT_DRIVE__
+# Sin SuccessExitStatus.
+# El código 10 es el corte por --max-duration (copia incompleta).
+# El código 7, en rclone actual, es un error fatal.
+# Los dos tienen que dejar el servicio en fallo para que se noten.
+# No hay sección Install: el timer es lo que se activa, no este servicio.

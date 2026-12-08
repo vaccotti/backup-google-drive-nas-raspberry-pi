@@ -1,0 +1,86 @@
+# Configuración del backup Google Drive -> NAS.
+# Copiá este archivo a /etc/backup-drive-nas/backup.conf y editalo.
+# install.sh lo hace por vos la primera vez.
+#
+# Se interpreta como bash. Poné solo variables, no comandos.
+# Lo leen los scripts en cada corrida, salvo los valores marcados
+# como "queda en la unidad": esos se copian al archivo de systemd
+# cuando corrés install.sh. Si los cambiás, volvé a correr install.sh.
+
+# Usuario del sistema que corre los servicios.
+# Tiene que ser quien hizo `rclone config` (dueño de rclone.conf).
+# "pi" es un valor genérico. Cambialo si tu usuario es otro.
+BACKUP_USER="pi"
+
+# Nombre del remoto en rclone. Tiene que coincidir con `rclone listremotes`.
+RCLONE_REMOTE="drive"
+
+# Carpeta dentro del remoto. Vacío copia toda "Mi unidad".
+# Ejemplo: "Documentos"
+RCLONE_SOURCE_PATH=""
+
+# Discos. Rutas absolutas, puntos de montaje reales (fstab).
+# Quedan en la unidad de systemd (RequiresMountsFor).
+NAS1_MOUNT="/mnt/nas1"
+NAS2_MOUNT="/mnt/nas2"
+
+# Subcarpeta de NAS1 donde cae la copia de Drive.
+# Vacío copia al punto de montaje. Mejor dejar la subcarpeta,
+# así en el mismo disco pueden convivir las fotos de Takeout.
+DRIVE_SUBDIR="google-drive"
+
+# Carpeta, dentro de NAS2, con lo que rsync reemplazó o borró.
+# El script siempre la excluye del --delete.
+BACKUP_DIR_NAME="_BORRADOS"
+
+# Cuántos días se conservan esas carpetas (una por día, YYYY-MM-DD).
+# Se borra lo anterior a hoy menos esta cantidad.
+RETENTION_DAYS="30"
+
+# Logs, en el disco del sistema, no en el NAS.
+LOG_DIR="/var/log/backup-drive-nas"
+
+# Parámetros de rclone. Se leen en cada corrida.
+RCLONE_TRANSFERS="4"
+RCLONE_CHECKERS="8"
+RCLONE_TPSLIMIT="8"
+RCLONE_MAX_DURATION="48m"
+RCLONE_LOG_LEVEL="INFO"
+RCLONE_EXPORT_FORMATS="docx,xlsx,pptx,svg"
+
+# Caracteres que exFAT y NTFS no aceptan en un nombre.
+RCLONE_LOCAL_ENCODING="Slash,LtGt,DoubleQuote,Colon,Question,Asterisk,Pipe,BackSlash,Ctl,RightSpace,RightPeriod,InvalidUtf8,Dot"
+
+# exFAT y NTFS redondean la fecha a 2 segundos.
+RSYNC_MODIFY_WINDOW="2"
+
+# Tope de systemd para la copia de Drive. Un poco más que RCLONE_MAX_DURATION.
+# Queda en la unidad. Si subís la duración, subí esto y reinstalá.
+SERVICE_TIMEOUT_DRIVE="55min"
+
+# Tope del espejo. La primera vez puede tardar horas.
+SERVICE_TIMEOUT_NAS="24h"
+
+# Cuánto espera el espejo si la copia de Drive todavía tiene el lock.
+LOCK_WAIT_SECONDS="4200"
+
+# Horarios locales de la máquina. Quedan en el timer.
+DRIVE_CALENDAR="*-*-* 02:00:00"
+NAS_CALENDAR="*-*-* 03:00:00"
+
+# Basura típica de discos que también se usan en Windows o macOS.
+# La barra inicial ancla el patrón a la raíz del espejo.
+# El script además excluye siempre BACKUP_DIR_NAME.
+RSYNC_EXCLUDES=(
+  "/System Volume Information"
+  '/$RECYCLE.BIN'
+  "/.recycle"
+  "/.Trashes"
+  "/.fseventsd"
+  "/.Spotlight-V100"
+  "/.TemporaryItems"
+  "/.thumb"
+  "/Thumbs.db"
+  "/@eaDir"
+  "/.Trash-1000"
+)

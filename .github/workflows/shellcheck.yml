@@ -1,0 +1,30 @@
+name: shellcheck
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: shellcheck y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: sudo apt-get update && sudo apt-get install -y shellcheck rsync unzip
+
+      - name: shellcheck
+        run: shellcheck -x -P SCRIPTDIR install.sh scripts/*.sh scripts/lib/*.sh tests/*.sh
+
+      - name: Pruebas
+        run: |
+          bash tests/test-privacy.sh
+          bash tests/test-install.sh
+          bash tests/test-backup-nas.sh
+          bash tests/test-backup-drive.sh
+          bash tests/test-unpack-takeout.sh
