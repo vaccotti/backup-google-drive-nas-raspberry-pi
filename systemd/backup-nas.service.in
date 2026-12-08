@@ -1,0 +1,13 @@
+[Unit]
+Description=Espejo de NAS1 hacia NAS2 con retención de borrados
+RequiresMountsFor=__NAS1_MOUNT__ __NAS2_MOUNT__
+
+[Service]
+Type=oneshot
+User=__BACKUP_USER__
+Nice=10
+IOSchedulingClass=idle
+Environment=BACKUP_CONFIG=/etc/backup-drive-nas/backup.conf
+ExecStart=/usr/local/bin/backup-nas.sh
+TimeoutStartSec=__TIMEOUT_NAS__
+# No hay sección Install: el timer es lo que se activa, no este servicio.
